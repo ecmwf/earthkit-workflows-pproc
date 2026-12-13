@@ -157,7 +157,10 @@ class Config(BaseConfig):
             self.members = range(1, int(self.options["members"]) + 1)
         self.out_keys = self.options.pop("out_keys", {})
         self.in_keys = self.options.pop("in_keys", {})
-        self.read_retries = self.options.pop("read_retries", 1)
+        self.read_attempts = self.options.pop("read_attempts", 1)
+        # The command-line option, when given, overrides the config file
+        if getattr(args, "read_attempts", None) is not None:
+            self.read_attempts = args.read_attempts
 
 
 class ParamConfig:

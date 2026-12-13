@@ -5,7 +5,14 @@ from pproc.common.config import default_parser
 def basic_parser(description: str, clim: bool = False, det: bool = False):
     parser = default_parser(description)
     parser.add_argument("-e", "--ensemble", required=True, help="Ensemble data (GRIB)")
-    parser.add_argument("-r", "--read-retries", default=1, type=int, help="Number of times to retry reads")
+    parser.add_argument(
+        "-r",
+        "--read-attempts",
+        default=None,
+        type=int,
+        help="Maximum number of attempts for each read. Overrides read_attempts in "
+        "the config file (default: 1)",
+    )
     if clim:
         parser.add_argument(
             "--climatology", required=True, help="Climatology data (GRIB)"

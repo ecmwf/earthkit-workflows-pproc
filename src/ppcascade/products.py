@@ -64,13 +64,13 @@ def anomaly_prob(args):
         for window in param_config.windows:
             climatology = _read(
                 param_config.clim_request(window, args.climatology), 
-                retries=config.read_retries,
+                attempts=config.read_attempts,
             )  # Will contain type em and es
 
             total_graph += (
                 _read(
                     param_config.forecast_request(window, args.ensemble),
-                    retries=config.read_retries,
+                    attempts=config.read_attempts,
                 ).anomaly(climatology, window)
                 .window_operation(
                     window,
@@ -97,7 +97,7 @@ def prob(args):
             total_graph += (
                 _read(
                     param_config.forecast_request(window, args.ensemble), 
-                    retries=config.read_retries,
+                    attempts=config.read_attempts,
                 ).param_operation(param_config.param_operation)
                 .window_operation(
                     window,
@@ -131,7 +131,7 @@ def wind(args):
                 ws = _read(
                     requests,
                     stream=(not vod2uv),
-                    retries=config.read_retries,
+                    attempts=config.read_attempts,
                 ).wind_speed(
                     vod2uv,
                     param_config.get_target(target),
@@ -157,7 +157,7 @@ def ensms(args):
             total_graph += (
                 _read(
                     param_config.forecast_request(window, args.ensemble), 
-                    retries=config.read_retries,
+                    attempts=config.read_attempts,
                 ).window_operation(window)
                 .ensms(
                     param_config.get_target("out_mean"),
@@ -181,11 +181,11 @@ def extreme(args):
                 param_config.clim_request(
                     window, args.climatology, True, no_expand=("quantile")
                 ), 
-                retries=config.read_retries,
+                attempts=config.read_attempts,
             )
             parameter = _read(
                 param_config.forecast_request(window, args.ensemble), 
-                retries=config.read_retries,
+                attempts=config.read_attempts,
             ).param_operation(param_config.param_operation)
             eps = float(param_config.options["eps"])
             grib_sets = {**param_config.out_keys, **window.grib_set}
@@ -232,7 +232,7 @@ def quantiles(args):
                 _read(
                     param_config.forecast_request(window, args.ensemble), 
                     "number", 
-                    retries=config.read_retries,
+                    attempts=config.read_attempts,
                 ).param_operation(param_config.param_operation)
                 .window_operation(window)
                 .quantiles(
@@ -250,19 +250,19 @@ def clustereps(args):
     if args.spread is not None:
         spread = _read(
             config.spread_request(args.spread, no_expand=("step",)), 
-            retries=config.read_retries,
+            attempts=config.read_attempts,
         )
     else:
         spread = _read(
             config.spread_compute_request(args.spread_compute, no_expand=("step",)),
             join_key="date",
-            retries=config.read_retries,
+            attempts=config.read_attempts,
         ).mean(key="date")
 
     pca = (
         _read(
             config.forecast_request(args.ensemble, no_expand="step"), 
-            retries=config.read_retries,
+            attempts=config.read_attempts,
         ).concatenate(key="number")
         .join(spread, dim_name="data_type")
         .pca(config, args.mask, args.pca)

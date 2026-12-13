@@ -117,7 +117,7 @@ def file_retrieve(path: str, request: dict) -> Source:
     return ds
 
 
-def retrieve(request: dict | list[dict], retries: int = 1, **kwargs):
+def retrieve(request: dict | list[dict], attempts: int = 1, **kwargs):
     if isinstance(request, dict):
         func = retrieve_single_source
     else:
@@ -125,12 +125,12 @@ def retrieve(request: dict | list[dict], retries: int = 1, **kwargs):
 
     attempt = 1
     meter, result = metered(f"RETRIEVE {request}", None, True)(func)(request, **kwargs)
-    while result is None and attempt < retries:
+    while result is None and attempt < attempts:
         time.sleep(30)
         meter, result = metered(f"RETRIEVE {request}", None, True)(func)(request, **kwargs)
         attempt += 1
     if result is None:
-       raise ValueError(f"No data retrieved from {source} for request {request}")
+       raise ValueError(f"No data retrieved for request {request}")
     print(f"{str(meter)}, size: {pretty_bytes(result.values.nbytes)}")
     return result
 
@@ -157,7 +157,7 @@ def retrieve_single_source(request: dict, **kwargs) -> Optional[NumpyFieldList]:
         path = req.pop("location")
         ret_sources = file_retrieve(path, req)
     else:
-        raise NotImplementedError("Source {source} not supported.")
+        raise NotImplementedError(f"Source {source} not supported.")
     if len(ret_sources) == 0:
         return None
     ret = FieldList.from_numpy(
