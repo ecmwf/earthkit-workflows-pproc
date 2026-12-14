@@ -127,6 +127,7 @@ def retrieve(request: dict | list[dict], attempts: int = 1, **kwargs):
     meter, result = metered(f"RETRIEVE {request}", None, True)(func)(request, **kwargs)
     while result is None and attempt < attempts:
         time.sleep(10)
+        print(f"Attempt {attempt} failed for request {request}, retrying...")
         meter, result = metered(f"RETRIEVE {request}", None, True)(func)(request, **kwargs)
         attempt += 1
     if result is None:
