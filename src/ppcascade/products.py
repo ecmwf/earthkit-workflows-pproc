@@ -32,7 +32,8 @@ def _read(
             )
             nodes[indices] = Node(
                 payload=payload,
-                name=f"retrieve@{name}:{custom_hash(str(payload))}",
+                # "retrieve-<type>" prefix makes dask group tasks by request type
+                name=f"retrieve-{request['type']}-{name}:{custom_hash(str(payload))}",
             )
         if len(request.dims) == 0:
             new_action = SingleAction(
